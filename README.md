@@ -1,8 +1,5 @@
 # `@sanity/resource-bindings`
 
-> [!IMPORTANT]
-> This package is currently in beta and may change.
-
 Browser helpers and type definitions for referencing Sanity resources defined in a Blueprint.
 
 ## Installation
@@ -15,19 +12,17 @@ npm install @sanity/resource-bindings
 
 ```ts
 import { defineConfig } from 'sanity'
-import { createResourceRef } from '@sanity/resource-bindings'
+import { resources } from '@sanity/resource-bindings'
 import { structureTool } from 'sanity/structure'
 import { visionTool } from '@sanity/vision'
 import { schemaTypes } from './schemaTypes'
-
-const resourceRef = createResourceRef()
 
 export default defineConfig({
   name: 'example',
   title: 'Example Studio',
 
-  projectId: resourceRef.project('my-project'),
-  dataset: resourceRef.dataset('my-dataset'),
+  projectId: resources.project('my-project'),
+  dataset: resources.dataset('my-dataset'),
 
   plugins: [structureTool(), visionTool()],
 
