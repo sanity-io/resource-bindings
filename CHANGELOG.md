@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.1](https://github.com/sanity-io/resource-bindings/compare/v2.0.0...v2.0.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* clean up readme example ([#12](https://github.com/sanity-io/resource-bindings/issues/12)) ([ffdb350](https://github.com/sanity-io/resource-bindings/commit/ffdb3500db4bb1daf2d0b6d8bbabe230f08bd2de))
+
 ## [2.0.0](https://github.com/sanity-io/resource-bindings/compare/v1.1.0...v2.0.0) (2026-11-27)
 
 
