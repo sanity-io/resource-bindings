@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.1.0](https://github.com/sanity-io/resource-bindings/compare/v2.0.0...v2.1.0) (2026-12-10)
+
+
+### Features
+
+* deprecate in favor of `@sanity/blueprints/discovery` ([#14](https://github.com/sanity-io/resource-bindings/issues/14)) ([39c465e](https://github.com/sanity-io/resource-bindings/commit/39c465ea07ecaf90cd97e4a1ce59619e843e8a2d))
+
+
+### Bug Fixes
+
+* clean up readme example ([#12](https://github.com/sanity-io/resource-bindings/issues/12)) ([ffdb350](https://github.com/sanity-io/resource-bindings/commit/ffdb3500db4bb1daf2d0b6d8bbabe230f08bd2de))
+
 ## [2.0.0](https://github.com/sanity-io/resource-bindings/compare/v1.1.0...v2.0.0) (2026-11-27)
 
 
