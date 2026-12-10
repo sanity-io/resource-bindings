@@ -1,7 +1,7 @@
 {
   "name": "@sanity/resource-bindings",
   "version": "2.0.0",
-  "description": "Helpers and type definitions for binding Sanity resources",
+  "description": "Deprecated: use @sanity/blueprints/discovery instead",
   "keywords": [
     "sanity",
     "browser",
@@ -60,5 +60,8 @@
   },
   "publishConfig": {
     "access": "public"
+  },
+  "dependencies": {
+    "@sanity/blueprints": "^0.40.0"
   }
 }
