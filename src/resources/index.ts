@@ -1,39 +1,10 @@
+import {resources as discoveryResources, type ResourceDiscovery} from '@sanity/blueprints/discovery'
+
 /**
  * The interface through which users can lookup identifiers using a blueprint resource name.
+ * @deprecated Use `ResourceDiscovery` from `@sanity/blueprints/discovery` instead.
  */
-export type ResourceReference = {
-  /** Lookup a CORS origin ID */
-  cors: (name: string) => string
-  /** Lookup a Dataset name */
-  dataset: (name: string) => string
-  /** Lookup a project ID */
-  project: (name: string) => string
-  /** Lookup a role name */
-  role: (name: string) => string
-  /** Lookup a studio's app ID */
-  studio: (name: string) => string
-}
-
-/**
- * Configuration for resource types to allow lookup to work.
- */
-type ResourceTypeConfig = {
-  /** The blueprint-specific type of the resource */
-  type: string
-  /** Whether or not the externalId is prefixed with a project ID */
-  hasProjectPrefix?: boolean
-}
-
-/**
- * A map of supported resource types to their blueprint-specific information.
- */
-const RESOURCE_CONFIG_MAP: Record<keyof ResourceReference, ResourceTypeConfig> = Object.freeze({
-  cors: {type: 'sanity.project.cors', hasProjectPrefix: true},
-  dataset: {type: 'sanity.project.dataset', hasProjectPrefix: true},
-  project: {type: 'sanity.project'},
-  role: {type: 'sanity.access.role'},
-  studio: {type: 'sanity.studio'},
-})
+export type ResourceReference = ResourceDiscovery
 
 /**
  * The shape of a resource binding baked into the module graph.
@@ -47,49 +18,19 @@ interface ResourceBinding {
 declare global {
   /**
    * Set as a side effect by the statically-imported, deploy-time-baked bindings
-   * module, which runs before any app code. Absent when the bundle is used
-   * without that module (e.g. this package standalone).
+   * module, which runs before any app code. `@sanity/blueprints/discovery` reads it.
    */
   var __SANITY_RESOURCE_BINDINGS__: ResourceBinding[] | undefined
 }
 
-function getBindings(): ResourceBinding[] {
-  const bindings = globalThis.__SANITY_RESOURCE_BINDINGS__
-  return Array.isArray(bindings) ? bindings : []
-}
-
 /**
- * Returns an object that allows a resource identifier to be looked up based on its name in a blueprint.
+ * Looks up a resource identifier based on its name in a blueprint.
  *
  * ```
- * resourceRef.project('my-project') // returns the project ID
+ * resources.project('my-project') // returns the project ID
  * ```
+ * @deprecated Use `resources` from `@sanity/blueprints/discovery` instead. It works the same way.
  */
-export function createResourceReference(): ResourceReference {
-  function lookup(resourceType: keyof ResourceReference): (name: string) => string {
-    const data = RESOURCE_CONFIG_MAP[resourceType]
+const resources: ResourceReference = discoveryResources
 
-    return (name: string) => {
-      // get bindings as late as possible in case they are injected during a build
-      const bindings = getBindings()
-      const found = bindings.find((b) => b.name === name && b.type === data.type)
-      if (!found) {
-        throw new Error(`Unable to find ${resourceType} with name ${name}`)
-      }
-      if (data.hasProjectPrefix && found.id.includes(':')) {
-        return found.id.split(':')[1]
-      }
-      return found.id
-    }
-  }
-
-  return {
-    cors: lookup('cors'),
-    dataset: lookup('dataset'),
-    project: lookup('project'),
-    role: lookup('role'),
-    studio: lookup('studio'),
-  }
-}
-
-export default createResourceReference()
+export default resources

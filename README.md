@@ -1,36 +1,23 @@
 # `@sanity/resource-bindings`
 
-Browser helpers and type definitions for referencing Sanity resources defined in a Blueprint.
+> [!WARNING]
+> This package is deprecated. Use `resources` from [`@sanity/blueprints/discovery`](https://www.npmjs.com/package/@sanity/blueprints) instead. It works the same way, and this package now re-exports it.
 
-## Installation
+## Migrating
 
 ```sh
-npm install @sanity/resource-bindings
+npm uninstall @sanity/resource-bindings
+npm install @sanity/blueprints
 ```
 
-## Usage
+Then change the import:
 
-```ts
-import { defineConfig } from 'sanity'
-import { resources } from '@sanity/resource-bindings'
-import { structureTool } from 'sanity/structure'
-import { visionTool } from '@sanity/vision'
-import { schemaTypes } from './schemaTypes'
-
-export default defineConfig({
-  name: 'example',
-  title: 'Example Studio',
-
-  projectId: resources.project('my-project'),
-  dataset: resources.dataset('my-dataset'),
-
-  plugins: [structureTool(), visionTool()],
-
-  schema: {
-    types: schemaTypes,
-  },
-})
+```diff
+- import {resources} from '@sanity/resource-bindings'
++ import {resources} from '@sanity/blueprints/discovery'
 ```
+
+The lookups are the same: `resources.project()`, `resources.dataset()`, `resources.cors()`, `resources.role()` and `resources.studio()`. The `ResourceReference` type is now `ResourceDiscovery`.
 
 ## Development
 

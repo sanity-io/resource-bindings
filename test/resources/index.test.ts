@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import {afterEach, describe, it} from 'node:test'
 
-import {type ResourceReference, resources} from '../../src/index.ts'
+import {resources as discoveryResources} from '@sanity/blueprints/discovery'
+
+import {resources} from '../../src/index.ts'
 
 const BINDINGS = [
   {id: 'project-2:cors-1', name: 'localhost', type: 'sanity.project.cors'},
@@ -14,59 +16,43 @@ const BINDINGS = [
   {id: 'project-2:dataset-2', name: 'my-project', type: 'sanity.project.dataset'},
 ]
 
-function setBindings(bindings?: unknown): ResourceReference {
-  globalThis.__SANITY_RESOURCE_BINDINGS__ = bindings as never
-  return resources
-}
-
 afterEach(() => {
   globalThis.__SANITY_RESOURCE_BINDINGS__ = undefined
 })
 
 describe('resources', () => {
-  it('should have functions for each resource type', () => {
-    const resourceRef = setBindings(BINDINGS)
-    const types = ['cors', 'dataset', 'project', 'role', 'studio']
-    for (const t of types) {
-      assert.ok(t in resourceRef, `expected resourceRef to have a "${t}" function`)
-    }
+  it('is the `resources` from `@sanity/blueprints/discovery`', () => {
+    assert.strictEqual(resources, discoveryResources)
   })
 
   it('resolves ids from the module-graph bindings for every resource type', () => {
-    const resourceRef = setBindings(BINDINGS)
+    globalThis.__SANITY_RESOURCE_BINDINGS__ = BINDINGS
 
-    assert.strictEqual(resourceRef.cors('localhost'), 'cors-1')
-    assert.strictEqual(resourceRef.dataset('production'), 'dataset-1')
-    assert.strictEqual(resourceRef.project('my-project'), 'project-1')
-    assert.strictEqual(resourceRef.role('editor'), 'role-1')
-    assert.strictEqual(resourceRef.studio('my-studio'), 'studio-1')
+    assert.strictEqual(resources.cors('localhost'), 'cors-1')
+    assert.strictEqual(resources.dataset('production'), 'dataset-1')
+    assert.strictEqual(resources.project('my-project'), 'project-1')
+    assert.strictEqual(resources.role('editor'), 'role-1')
+    assert.strictEqual(resources.studio('my-studio'), 'studio-1')
   })
 
   it('scopes lookups by resource type when a name is used more than once', () => {
-    const resourceRef = setBindings(BINDINGS)
+    globalThis.__SANITY_RESOURCE_BINDINGS__ = BINDINGS
 
-    assert.strictEqual(resourceRef.project('my-project'), 'project-1')
-    assert.strictEqual(resourceRef.dataset('my-project'), 'dataset-2')
-    // `localhost` only exists as a cors binding, so asking for it as a dataset
-    // must not fall back to matching on name alone.
-    assert.throws(() => resourceRef.dataset('localhost'), /Unable to find dataset with name/)
+    assert.strictEqual(resources.project('my-project'), 'project-1')
+    assert.strictEqual(resources.dataset('my-project'), 'dataset-2')
+    assert.throws(() => resources.dataset('localhost'), /Can't find dataset "localhost"/)
   })
 
-  it('throws a named error when the binding is missing', () => {
-    const resourceRef = setBindings(BINDINGS)
+  it('throws when the binding is missing', () => {
+    globalThis.__SANITY_RESOURCE_BINDINGS__ = BINDINGS
 
-    assert.throws(() => resourceRef.project('nope'), /Unable to find project with name nope/)
+    assert.throws(() => resources.project('nope'), /Can't find project "nope"/)
   })
 
-  it('treats an unset global as having no bindings', () => {
-    assert.throws(() => resources.project('my-project'), /Unable to find project with name my-project/)
-  })
+  it('throws when the global is unset or not an array', () => {
+    assert.throws(() => resources.project('my-project'), /no resource discovery data/)
 
-  it('treats a non-array global as having no bindings', () => {
-    // A malformed or partially-baked global must not take the studio down; it
-    // degrades to "no bindings" instead.
-    const resourceRef = setBindings('{not an array')
-
-    assert.throws(() => resourceRef.project('my-project'), /Unable to find project with name my-project/)
+    Reflect.set(globalThis, '__SANITY_RESOURCE_BINDINGS__', '{not an array')
+    assert.throws(() => resources.project('my-project'), /no resource discovery data/)
   })
 })
